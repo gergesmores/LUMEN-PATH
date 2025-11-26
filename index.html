@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Style Assessment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            padding: 40px 20px;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        #assessmentSection {
+            display: block;
+        }
+
+        #assessmentSection.hidden {
+            display: none;
+        }
+
+        .assessment-box {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-card {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+            position: relative;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+            gap: 15px;
+        }
+
+        .question-card h3 {
+            color: #333;
+            font-size: 1.2em;
+            flex: 1;
+        }
+
+        .clear-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0;
+            pointer-events: none;
+            white-space: nowrap;
+            box-shadow: 0 2px 8px rgba(255, 107, 107, 0.3);
+        }
+
+        .clear-btn.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .clear-btn:hover {
+            background: #ff5252;
+            transform: scale(1.05);
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            display: flex;
+            align-items: start;
+            padding: 15px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f0f0ff;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: #f0f0ff;
+        }
+
+        .option input[type="radio"] {
+            margin-right: 12px;
+            margin-top: 3px;
+            cursor: pointer;
+            width: 20px;
+            height: 20px;
+            accent-color: #667eea;
+        }
+
+        .option label {
+            cursor: pointer;
+            flex: 1;
+            line-height: 1.5;
+            color: #333;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            border-radius: 25px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            display: block;
+            margin: 30px auto 0;
+            font-weight: bold;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #resultsSection {
+            display: none;
+        }
+
+        #resultsSection.show {
+            display: block;
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .results-box {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .dominant-style {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .dominant-style h2 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .dominant-style p {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+
+        .scores-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .score-card {
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            text-align: center;
+            border-left: 5px solid;
+            transition: transform 0.3s ease;
+        }
+
+        .score-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .score-card.visual { border-color: #ff6b6b; }
+        .score-card.auditory { border-color: #4ecdc4; }
+        .score-card.reading { border-color: #ffe66d; }
+        .score-card.kinesthetic { border-color: #95e1d3; }
+
+        .score-card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .score-value {
+            font-size: 3em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .score-bar {
+            width: 100%;
+            height: 12px;
+            background: #e0e0e0;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .score-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 1.5s ease;
+        }
+
+        .recommendation-box {
+            background: #e8f5e9;
+            border: 2px solid #4caf50;
+            border-radius: 12px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+
+        .recommendation-box h3 {
+            color: #2e7d32;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .recommendation-box ul {
+            list-style: none;
+            color: #333;
+        }
+
+        .recommendation-box ul li {
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        .recommendation-box ul li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #4caf50;
+            font-weight: bold;
+            font-size: 1.3em;
+        }
+
+        .explore-section {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 12px;
+            padding: 30px;
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .explore-section h3 {
+            color: #856404;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .explore-section p {
+            color: #856404;
+            margin-bottom: 25px;
+            font-size: 1.1em;
+        }
+
+        .restart-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 30px auto;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .restart-btn:hover {
+            background: #5568d3;
+            transform: scale(1.05);
+        }
+
+        .study-plan-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .study-plan-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2em;
+            }
+
+            .assessment-box, .results-box {
+                padding: 20px;
+            }
+
+            .question-card {
+                padding: 15px;
+            }
+
+            .question-header {
+                flex-direction: column;
+                align-items: start;
+            }
+
+            .clear-btn {
+                align-self: flex-end;
+            }
+
+            .dominant-style h2 {
+                font-size: 2em;
+            }
+
+            .scores-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header id="mainHeader">
+            <h1>🎓 Discover Your Learning Style</h1>
+            <p>made by :</p>
+            <p> gerges & hassan & ziad & amal & rodaina </p>
+        </header>
+
+
+        <div id="assessmentSection">
+            <div class="assessment-box">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar"></div>
+                </div>
+
+                <form id="assessmentForm">
+                    <div class="question-card">
+                        <div class="question-header">
+                            <h3>1. When learning something new, I prefer to:</h3>
+                            <button type="button" class="clear-btn" onclick="clearQuestion('q1')">✕ إلغاء</button>
+                        </div>
+                        <div class="options">
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q1a" name="q1" value="visual" required>
+                                <label for="q1a">See diagrams, charts, or demonstrations</label>
+                            </div>
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q1b" name="q1" value="auditory">
+                                <label for="q1b">Listen to someone explain it to me</label>
+                            </div>
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q1c" name="q1" value="reading">
+                                <label for="q1c">Read instructions or articles about it</label>
+                            </div>
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q1d" name="q1" value="kinesthetic">
+                                <label for="q1d">Try it myself and learn by doing</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-header">
+                            <h3>2. When I need to remember directions, I usually:</h3>
+                            <button type="button" class="clear-btn" onclick="clearQuestion('q2')">✕ إلغاء</button>
+                        </div>
+                        <div class="options">
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q2a" name="q2" value="visual" required>
+                                <label for="q2a">Picture the route in my mind or use a map</label>
+                            </div>
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q2b" name="q2" value="auditory">
+                                <label for="q2b">Repeat the directions to myself verbally</label>
+                            </div>
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q2c" name="q2" value="reading">
+                                <label for="q2c">Write down the directions step-by-step</label>
+                            </div>
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q2d" name="q2" value="kinesthetic">
+                                <label for="q2d">Navigate by feeling and landmarks as I go</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-header">
+                            <h3>3. In my free time, I enjoy:</h3>
+                            <button type="button" class="clear-btn" onclick="clearQuestion('q3')">✕ إلغاء</button>
+                        </div>
+                        <div class="options">
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q3a" name="q3" value="visual" required>
+                                <label for="q3a">Watching videos, movies, or looking at photos</label>
+                            </div>
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q3b" name="q3" value="auditory">
+                                <label for="q3b">Listen to music, podcasts, or conversations</label>
+                            </div>
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q3c" name="q3" value="reading">
+                                <label for="q3c">Reading books, articles, or writing</label>
+                            </div>
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q3d" name="q3" value="kinesthetic">
+                                <label for="q3d">Playing sports, crafting, or other hands-on activities</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-header">
+                            <h3>4. When studying for a test, I find it most helpful to:</h3>
+                            <button type="button" class="clear-btn" onclick="clearQuestion('q4')">✕ إلغاء</button>
+                        </div>
+                        <div class="options">
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q4a" name="q4" value="visual" required>
+                                <label for="q4a">Use color-coded notes, flashcards, or diagrams</label>
+                            </div>
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q4b" name="q4" value="auditory">
+                                <label for="q4b">Discuss the material or recite information aloud</label>
+                            </div>
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q4c" name="q4" value="reading">
+                                <label for="q4c">Rewrite notes or read textbook chapters</label>
+                            </div>
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q4d" name="q4" value="kinesthetic">
+                                <label for="q4d">Create models or practice with real examples</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-header">
+                            <h3>5. In a classroom, I learn best when the teacher:</h3>
+                            <button type="button" class="clear-btn" onclick="clearQuestion('q5')">✕ إلغاء</button>
+                        </div>
+                        <div class="options">
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q5a" name="q5" value="visual" required>
+                                <label for="q5a">Shows slides, videos, or draws on the board</label>
+                            </div>
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q5b" name="q5" value="auditory">
+                                <label for="q5b">Lectures and encourages class discussions</label>
+                            </div>
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q5c" name="q5" value="reading">
+                                <label for="q5c">Provides handouts or reading materials</label>
+                            </div>
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q5d" name="q5" value="kinesthetic">
+                                <label for="q5d">Includes activities, experiments, or group work</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-header">
+                            <h3>6. When assembling furniture, I prefer to:</h3>
+                            <button type="button" class="clear-btn" onclick="clearQuestion('q6')">✕ إلغاء</button>
+                        </div>
+                        <div class="options">
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q6a" name="q6" value="visual" required>
+                                <label for="q6a">Look at the picture diagrams</label>
+                            </div>
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q6b" name="q6" value="auditory">
+                                <label for="q6b">Have someone explain the steps to me</label>
+                            </div>
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q6c" name="q6" value="reading">
+                                <label for="q6c">Read the written instructions carefully</label>
+                            </div>
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q6d" name="q6" value="kinesthetic">
+                                <label for="q6d">Jump in and figure it out as I go</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-header">
+                            <h3>7. I remember people best by their:</h3>
+                            <button type="button" class="clear-btn" onclick="clearQuestion('q7')">✕ إلغاء</button>
+                        </div>
+                        <div class="options">
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q7a" name="q7" value="visual" required>
+                                <label for="q7a">Face and appearance</label>
+                            </div>
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q7b" name="q7" value="auditory">
+                                <label for="q7b">Voice and way of speaking</label>
+                            </div>
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q7c" name="q7" value="reading">
+                                <label for="q7c">Name and written information about them</label>
+                            </div>
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q7d" name="q7" value="kinesthetic">
+                                <label for="q7d">Actions and things we did together</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-header">
+                            <h3>8. When I'm bored, I tend to:</h3>
+                            <button type="button" class="clear-btn" onclick="clearQuestion('q8')">✕ إلغاء</button>
+                        </div>
+                        <div class="options">
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q8a" name="q8" value="visual" required>
+                                <label for="q8a">Doodle or look around at my surroundings</label>
+                            </div>
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q8b" name="q8" value="auditory">
+                                <label for="q8b">Hum, talk to myself, or listen to music</label>
+                            </div>
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q8c" name="q8" value="reading">
+                                <label for="q8c">Read something or make lists</label>
+                            </div>
+                            <div class="option" onclick="selectOption(this)">
+                                <input type="radio" id="q8d" name="q8" value="kinesthetic">
+                                <label for="q8d">Fidget, move around, or do something with my hands</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="submitBtn" disabled>See My Results 🎯</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="resultsSection">
+            <div class="results-box">
+                <div class="dominant-style">
+                    <h2 id="dominantStyleName">Your Learning Style</h2>
+                    <p id="dominantStyleDesc">How you learn best</p>
+                </div>
+
+                <h3 style="text-align: center; color: #333; margin-bottom: 20px; font-size: 1.5em;">Your Detailed Scores</h3>
+                
+                <div class="scores-grid">
+                    <div class="score-card visual">
+                        <h3>👁️ Visual</h3>
+                        <div class="score-value" id="visualScore">0</div>
+                        <p style="color: #666;">out of 8</p>
+                        <div class="score-bar">
+                            <div class="score-fill" id="visualBar"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="score-card auditory">
+                        <h3>🎧 Auditory</h3>
+                        <div class="score-value" id="auditoryScore">0</div>
+                        <p style="color: #666;">out of 8</p>
+                        <div class="score-bar">
+                            <div class="score-fill" id="auditoryBar"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="score-card reading">
+                        <h3>📖 Reading/Writing</h3>
+                        <div class="score-value" id="readingScore">0</div>
+                        <p style="color: #666;">out of 8</p>
+                        <div class="score-bar">
+                            <div class="score-fill" id="readingBar"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="score-card kinesthetic">
+                        <h3>🤸 Kinesthetic</h3>
+                        <div class="score-value" id="kinestheticScore">0</div>
+                        <p style="color: #666;">out of 8</p>
+                        <div class="score-bar">
+                            <div class="score-fill" id="kinestheticBar"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recommendation-box">
+                    <h3>📚 Personalized Learning Recommendations</h3>
+                    <ul id="recommendationList"></ul>
+                </div>
+
+                <div class="explore-section">
+                    <h3>🎯 احصل على خطة مذاكرة مخصصة لك!</h3>
+                    <p>اكتب الموضوع اللي عايز تتعلمه وهنديك خطة مذاكرة مناسبة لأسلوب تعلمك</p>
+                    
+                    <div style="margin-top: 25px;">
+                        <input 
+                            type="text" 
+                            id="topicInput" 
+                            placeholder="مثلاً: برمجة Python، الكيمياء العضوية، اللغة الإنجليزية..."
+                            style="width: 100%; padding: 15px; border: 2px solid #ffc107; border-radius: 10px; font-size: 1.1em; margin-bottom: 15px; box-sizing: border-box;"
+                        >
+                        <button 
+                            type="button"
+                            onclick="generateStudyPlan()" 
+                            class="study-plan-btn"
+                        >
+                            🎓 اعمل خطة مذاكرة
+                        </button>
+                    </div>
+
+                    <div id="studyPlanResult" style="display: none; margin-top: 30px; background: white; padding: 30px; border-radius: 12px; border: 3px solid #667eea; text-align: right; direction: rtl;">
+                        <h3 style="color: #667eea; margin-bottom: 20px; font-size: 1.8em; text-align: center;">📚 خطة المذاكرة المخصصة لك</h3>
+                        <div id="studyPlanContent"></div>
+                    </div>
+                </div>
+
+                <button class="restart-btn" onclick="restartAssessment()">
+                    🔄 Take Assessment Again
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function selectOption(optionDiv) {
+            const radio = optionDiv.querySelector('input[type="radio"]');
+            radio.checked = true;
+            
+            const siblings = optionDiv.parentElement.querySelectorAll('.option');
+            siblings.forEach(sib => sib.classList.remove('selected'));
+            optionDiv.classList.add('selected');
+            
+            const questionCard = optionDiv.closest('.question-card');
+            const clearBtn = questionCard.querySelector('.clear-btn');
+            clearBtn.classList.add('visible');
+            
+            updateProgress();
+        }
+
+        function clearQuestion(questionName) {
+            const radios = document.querySelectorAll(`input[name="${questionName}"]`);
+            radios.forEach(radio => {
+                radio.checked = false;
+                const option = radio.closest('.option');
+                if (option) {
+                    option.classList.remove('selected');
+                }
+            });
+            
+            const clearBtn = event.target;
+            clearBtn.classList.remove('visible');
+            
+            updateProgress();
+        }
+
+        function updateProgress() {
+            let answeredQuestions = 0;
+            for (let i = 1; i <= 8; i++) {
+                if (document.querySelector(`input[name="q${i}"]:checked`)) {
+                    answeredQuestions++;
+                }
+            }
+            
+            const progress = (answeredQuestions / 8) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = answeredQuestions !== 8;
+        }
+
+        document.getElementById('assessmentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const scores = {
+                visual: 0,
+                auditory: 0,
+                reading: 0,
+                kinesthetic: 0
+            };
+
+            for (let i = 1; i <= 8; i++) {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                if (selected) {
+                    scores[selected.value]++;
+                }
+            }
+
+            const maxScore = Math.max(...Object.values(scores));
+            const dominantStyle = Object.keys(scores).find(key => scores[key] === maxScore);
+
+            showResults(scores, dominantStyle);
+        });
+
+        let currentDominantStyle = '';
+
+        function showResults(scores, dominantStyle) {
+            currentDominantStyle = dominantStyle;
+            
+            document.getElementById('assessmentSection').classList.add('hidden');
+            document.getElementById('resultsSection').classList.add('show');
+            
+            document.getElementById('mainHeader').innerHTML = '<h1>🎉 Your Learning Style Profile</h1>';
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            const styleInfo = {
+                visual: {
+                    name: '👁️ Visual Learner',
+                    desc: 'You learn best through seeing and visualizing information',
+                    recommendations: [
+                        'Use color-coded notes and highlighters to organize information',
+                        'Create mind maps, diagrams, and flowcharts',
+                        'Watch educational videos and demonstrations',
+                        'Use flashcards with images and symbols',
+                        'Sit where you can clearly see presentations and the board',
+                        'Visualize concepts and create mental images'
+                    ]
+                },
+                auditory: {
+                    name: '🎧 Auditory Learner',
+                    desc: 'You learn best through listening and verbal communication',
+                    recommendations: [
+                        'Listen to lectures, podcasts, and audiobooks',
+                        'Participate in group discussions and study groups',
+                        'Read your notes aloud or explain concepts verbally',
+                        'Use mnemonic devices and rhymes to remember information',
+                        'Record lectures and listen to them again',
+                        'Discuss topics with others to reinforce learning'
+                    ]
+                },
+                reading: {
+                    name: '📖 Reading/Writing Learner',
+                    desc: 'You learn best through reading and writing information',
+                    recommendations: [
+                        'Take detailed written notes during lectures',
+                        'Read textbooks, articles, and written materials thoroughly',
+                        'Rewrite your notes in your own words',
+                        'Create lists, summaries, and written outlines',
+                        'Write practice essays and answers',
+                        'Use dictionaries and written definitions'
+                    ]
+                },
+                kinesthetic: {
+                    name: '🤸 Kinesthetic Learner',
+                    desc: 'You learn best through hands-on experience and physical activity',
+                    recommendations: [
+                        'Engage in hands-on activities and experiments',
+                        'Take frequent breaks to move around while studying',
+                        'Use physical objects and models to understand concepts',
+                        'Act out scenarios or role-play situations',
+                        'Study while walking or doing light exercise',
+                        'Build, create, or manipulate things to learn'
+                    ]
+                }
+            };
+
+            const info = styleInfo[dominantStyle];
+            document.getElementById('dominantStyleName').textContent = info.name;
+            document.getElementById('dominantStyleDesc').textContent = info.desc;
+
+            document.getElementById('visualScore').textContent = scores.visual;
+            document.getElementById('auditoryScore').textContent = scores.auditory;
+            document.getElementById('readingScore').textContent = scores.reading;
+            document.getElementById('kinestheticScore').textContent = scores.kinesthetic;
+
+            setTimeout(() => {
+                document.getElementById('visualBar').style.width = (scores.visual / 8 * 100) + '%';
+                document.getElementById('auditoryBar').style.width = (scores.auditory / 8 * 100) + '%';
+                document.getElementById('readingBar').style.width = (scores.reading / 8 * 100) + '%';
+                document.getElementById('kinestheticBar').style.width = (scores.kinesthetic / 8 * 100) + '%';
+            }, 500);
+
+            const recommendationList = document.getElementById('recommendationList');
+            recommendationList.innerHTML = '';
+            info.recommendations.forEach(rec => {
+                const li = document.createElement('li');
+                li.textContent = rec;
+                recommendationList.appendChild(li);
+            });
+        }
+
+        function generateStudyPlan() {
+            const topic = document.getElementById('topicInput').value.trim();
+            
+            if (!topic) {
+                alert('من فضلك اكتب الموضوع اللي عايز تتعلمه!');
+                return;
+            }
+
+            const studyPlans = {
+                visual: {
+                    methods: [
+                        'شاهد فيديوهات تعليمية على YouTube وخد لقطات شاشة للنقاط المهمة',
+                        'ارسم خرائط ذهنية ومخططات توضح العلاقات بين المفاهيم',
+                        'استخدم الألوان المختلفة لتمييز المعلومات (هايلايتر، أقلام ملونة)',
+                        'اعمل بطاقات تعليمية (Flashcards) فيها صور ورسومات',
+                        'اكتب ملاحظاتك بطريقة منظمة بصرياً مع استخدام الرموز والأيقونات',
+                        'استخدم الإنفوجرافيك والجداول لتلخيص المعلومات'
+                    ],
+                    resources: [
+                        '📺 YouTube - قنوات تعليمية متخصصة بالموضوع',
+                        '🎨 Canva - لعمل خرائط ذهنية وإنفوجرافيك',
+                        '📱 Quizlet - بطاقات تعليمية بالصور',
+                        '🖼️ Khan Academy - شروحات مرئية تفاعلية',
+                        '📊 Coursera/Udemy - كورسات بفيديوهات عالية الجودة'
+                    ]
+                },
+                auditory: {
+                    methods: [
+                        'استمع لبودكاست ومحاضرات صوتية عن الموضوع',
+                        'اشرح المادة بصوت عالي لنفسك أو لصديق',
+                        'سجل ملاحظاتك صوتياً واستمع لها أثناء المراجعة',
+                        'انضم لمجموعات دراسية وشارك في المناقشات',
+                        'استخدم القوافي والأغاني لحفظ المعلومات المهمة',
+                        'استمع للمادة أثناء المشي أو ممارسة الرياضة'
+                    ],
+                    resources: [
+                        '🎧 Spotify/Apple Podcasts - بودكاست تعليمية',
+                        '📻 Audible - كتب صوتية في مجال تخصصك',
+                        '🎤 Discord/Clubhouse - مجموعات نقاش حية',
+                        '🔊 Voice Recorder Apps - لتسجيل ملاحظاتك',
+                        '💬 Study Groups - مجموعات دراسية أونلاين'
+                    ]
+                },
+                reading: {
+                    methods: [
+                        'اقرأ كتب ومقالات متخصصة في الموضوع',
+                        'اكتب ملخصات تفصيلية بكلماتك الخاصة',
+                        'دوّن ملاحظات منظمة أثناء القراءة',
+                        'اعمل قوائم بالنقاط الرئيسية والتعريفات',
+                        'اكتب مقالات أو تقارير عن ما تعلمته',
+                        'استخدم القواميس والموسوعات للتعمق أكثر'
+                    ],
+                    resources: [
+                        '📚 Google Books/Amazon - كتب متخصصة',
+                        '📰 Medium/Substack - مقالات احترافية',
+                        '📖 Goodreads - توصيات كتب في مجالك',
+                        '✍️ Notion/Obsidian - لتنظيم ملاحظاتك',
+                        '📝 Research Gate - أبحاث أكاديمية'
+                    ]
+                },
+                kinesthetic: {
+                    methods: [
+                        'مارس تطبيقات عملية وتجارب على الموضوع',
+                        'اعمل مشاريع صغيرة تطبق فيها ما تعلمته',
+                        'خذ فترات راحة متكررة للحركة أثناء المذاكرة',
+                        'استخدم نماذج ومجسمات ملموسة لفهم المفاهيم',
+                        'ذاكر وأنت واقف أو تمشي في الغرفة',
+                        'حول المعلومات لألعاب أو أنشطة تفاعلية'
+                    ],
+                    resources: [
+                        '🔬 Lab Simulations - محاكاة تجارب عملية',
+                        '🎮 Educational Games - ألعاب تعليمية',
+                        '🛠️ Project-based Learning - منصات للمشاريع',
+                        '🏃 Active Learning Apps - تطبيقات تفاعلية',
+                        '✋ Workshops - ورش عمل عملية'
+                    ]
+                }
+            };
+
+            const plan = studyPlans[currentDominantStyle];
+            
+            let html = `
+                <div style="background: #f0f7ff; padding: 20px; border-radius: 10px; margin-bottom: 25px; border-right: 5px solid #667eea;">
+                    <h4 style="color: #667eea; margin-bottom: 15px; font-size: 1.4em;">📖 الموضوع: ${topic}</h4>
+                    <p style="color: #666; font-size: 1.1em;">أسلوب تعلمك: <strong>${getStyleNameArabic(currentDominantStyle)}</strong></p>
+                </div>
+
+                <div style="margin-bottom: 30px;">
+                    <h4 style="color: #2e7d32; margin-bottom: 15px; font-size: 1.4em; border-bottom: 3px solid #4caf50; padding-bottom: 10px;">
+                        ✅ طريقة المذاكرة المثالية لك:
+                    </h4>
+                    <ul style="list-style: none; padding: 0;">
+            `;
+
+            plan.methods.forEach((method, index) => {
+                html += `
+                    <li style="background: #e8f5e9; padding: 15px; margin-bottom: 12px; border-radius: 8px; border-right: 4px solid #4caf50;">
+                        <strong style="color: #2e7d32;">${index + 1}.</strong> ${method}
+                    </li>
+                `;
+            });
+
+            html += `
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 style="color: #e65100; margin-bottom: 15px; font-size: 1.4em; border-bottom: 3px solid #ff9800; padding-bottom: 10px;">
+                        🎯 مصادر ومواقع مقترحة:
+                    </h4>
+                    <ul style="list-style: none; padding: 0;">
+            `;
+
+            plan.resources.forEach(resource => {
+                html += `
+                    <li style="background: #fff3e0; padding: 15px; margin-bottom: 12px; border-radius: 8px; border-right: 4px solid #ff9800; font-size: 1.1em;">
+                        ${resource}
+                    </li>
+                `;
+            });
+
+            html += `
+                    </ul>
+                </div>
+
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 10px; margin-top: 30px; text-align: center;">
+                    <p style="font-size: 1.2em; margin: 0;">💡 <strong>نصيحة:</strong> جرب تدمج أكتر من طريقة للحصول على أفضل نتائج!</p>
+                </div>
+            `;
+
+            document.getElementById('studyPlanContent').innerHTML = html;
+            document.getElementById('studyPlanResult').style.display = 'block';
+            
+            document.getElementById('studyPlanResult').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function getStyleNameArabic(style) {
+            const names = {
+                visual: 'بصري (Visual) - التعلم بالمشاهدة',
+                auditory: 'سمعي (Auditory) - التعلم بالاستماع',
+                reading: 'قراءة/كتابة (Reading/Writing) - التعلم بالقراءة والكتابة',
+                kinesthetic: 'حركي (Kinesthetic) - التعلم بالممارسة'
+            };
+            return names[style] || style;
+        }
+
+        function restartAssessment() {
+            document.getElementById('assessmentForm').reset();
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('assessmentSection').classList.remove('hidden');
+            document.getElementById('resultsSection').classList.remove('show');
+            document.getElementById('mainHeader').innerHTML = '<h1>🎓 Discover Your Learning Style</h1><p>Answer 8 quick questions to find out how you learn best</p>';
+            
+            document.querySelectorAll('.option.selected').forEach(opt => opt.classList.remove('selected'));
+            document.querySelectorAll('.clear-btn').forEach(btn => btn.classList.remove('visible'));
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
